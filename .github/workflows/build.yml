@@ -1,0 +1,70 @@
+name: Run Tests with Database
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        ports:
+          - 5433:5432
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+        options: >-
+          --health-cmd="pg_isready -U test_user"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      DATABASE_DIALECT: postgres
+      DATABASE_NAME: test_db
+      DATABASE_HOST: localhost
+      DATABASE_PORT: 5433
+      DATABASE_USERNAME: test_user
+      DATABASE_PASSWORD: test_password
+      CORS_ALLOWED_ORIGINS: "http://localhost"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.17.1'
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+      
+      - name: Lint code
+        run: pnpm lint
+
+      - name: Wait for Postgres to be ready
+        run: |
+          until pg_isready -h localhost -U test_user -d test_db -p 5433; do
+            echo "Waiting for database...";
+            sleep 3;
+          done
+
+      - name: Run Sequelize Migrations
+        run: |
+          pnpm exec sequelize-cli db:migrate
+
+      - name: Run Jest Tests
+        run: pnpm test
+

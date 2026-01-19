@@ -1,0 +1,9 @@
+export const BAD_REQUEST = 'Bad Request';
+export const UNAUTHORIZED = 'Unauthorized';
+export const FORBIDDEN = 'Forbidden';
+export const NOT_FOUND = 'Not Found';
+export const INTERNAL_SERVER_ERROR = 'Internal Server Error';
+export const SOMETHING_WENT_WRONG = 'Something went wrong';
+export const UNEXPECTED_ERROR = 'Unexpected error';
+export const INVALID_STEPS_PROVIDED_MESSAGE = 'Invalid step provided';
+export const INVALID_INPUT = 'Invalid Input';

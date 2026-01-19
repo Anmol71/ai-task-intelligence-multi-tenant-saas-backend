@@ -1,0 +1,10 @@
+*.md
+.dockerignore
+.env
+.git
+.gitignore
+.pnpm-store
+Dockerfile
+dist
+node_modules
+npm-debug.log
